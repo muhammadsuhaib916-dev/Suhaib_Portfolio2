@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUHAIB.OS — Muhammad Suhaib</title>
+<meta name="description" content="Muhammad Suhaib — BSCS student from Gujranwala, Pakistan, studying at University of the Punjab, passionate about cloud engineering. An immersive systems-lab portfolio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9ff'/%3E%3Cstop offset='1' stop-color='%239b6bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%23050810'/%3E%3Cpath d='M70 55a15 15 0 0 0-5-29 20 20 0 0 0-38 8 13 13 0 0 0 3 26z' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta property="og:title" content="SUHAIB.OS — Muhammad Suhaib">
+<meta property="og:description" content="An immersive cloud-engineering portfolio. Boot in.">
+<meta name="theme-color" content="#050810">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script async src="https://unpkg.com/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+  :root{
+    --bg:#050810; --bg-soft:#0a0f1c; --panel:#0d1424;
+    --border:rgba(120,170,255,0.14);
+    --sky:#3aa9ff; --violet:#9b6bff; --coral:#ff6b6b;
+    --text:#eef2fb; --muted:#8b93ab; --star:#ffffff;
+    --grid-col: 58,169,255;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  [data-theme="light"]{
+    --bg:#faf3e8; --bg-soft:#f3e9d8; --panel:#fffaf0;
+    --border:rgba(60,45,25,0.12);
+    --sky:#2b8ce6; --violet:#8b5cf6; --coral:#e8604f;
+    --text:#2a2118; --muted:#7a6f5c; --star:#c9a86a;
+    --grid-col: 43,140,230;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--text); font-family:var(--font-body); overflow-x:hidden; line-height:1.6; transition:background .6s ease,color .6s ease;}
+  ::selection{background:var(--sky); color:#03070f;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* ============ BOOT SEQUENCE ============ */
+  #boot{
+    position:fixed; inset:0; z-index:500; background:#020306;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    font-family:var(--font-mono); color:#7fd4ff;
+  }
+  #boot-lines{ width:min(560px,86vw); font-size:0.86rem; line-height:1.9; min-height:220px; }
+  #boot-lines .l{ opacity:0; }
+  #boot-cursor{ display:inline-block; width:8px; height:14px; background:#7fd4ff; animation:bootblink .8s step-end infinite; vertical-align:middle; }
+  @keyframes bootblink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+  #boot-skip{ margin-top:28px; font-size:0.7rem; color:#4a6b8a; letter-spacing:0.1em; opacity:0.7; }
+  #boot-bar{ width:min(560px,86vw); height:2px; background:rgba(127,212,255,0.12); margin-top:18px; position:relative; overflow:hidden; }
+  #boot-bar-fill{ position:absolute; inset:0; width:0%; background:linear-gradient(90deg,#3aa9ff,#9b6bff); }
+
+  /* ============ BACKGROUND 3D CANVAS ============ */
+  #grid-canvas{ position:fixed; inset:0; z-index:0; width:100%; height:100%; }
+  #vignette{ position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 40%, var(--bg) 100%); opacity:0.9; }
+  #rain-overlay{ position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity 1.2s ease;
+    background:repeating-linear-gradient(100deg, rgba(150,200,255,0.05) 0px, transparent 2px, transparent 40px); }
+  #rain-overlay.active{ opacity:0.5; }
+
+  /* ============ WEATHER HUD ============ */
+  #weather-hud{
+    position:fixed; top:80px; left:26px; z-index:40; font-family:var(--font-mono); font-size:0.72rem;
+    color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:8px 12px; display:flex; align-items:center; gap:8px; opacity:0; transition:opacity .6s ease;
+  }
+  #weather-hud.show{ opacity:1; }
+  #weather-hud .dot{ width:6px; height:6px; border-radius:50%; background:var(--sky); box-shadow:0 0 8px 1px var(--sky); }
+  @media (max-width:720px){ #weather-hud{ display:none; } }
+
+  /* ============ NAV ============ */
+  header{ position:fixed; top:0; left:0; right:0; z-index:50; backdrop-filter:blur(14px); background:rgba(5,8,16,0.55); border-bottom:1px solid var(--border); }
+  [data-theme="light"] header{ background:rgba(250,243,232,0.6); }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1180px; margin:0 auto; }
+  .logo{ font-family:var(--font-mono); font-weight:700; font-size:1rem; letter-spacing:0.05em; }
+  .logo span{ color:var(--sky); }
+  .nav-links{ display:flex; gap:28px; list-style:none; }
+  .nav-links a{ font-size:0.86rem; color:var(--muted); font-weight:500; font-family:var(--font-mono); position:relative; transition:color .25s ease; }
+  .nav-links a::after{ content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px; background:linear-gradient(90deg,var(--sky),var(--violet)); transition:width .3s ease; }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-toggle{ display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:60; background:none; border:none; }
+  .nav-toggle span{ width:24px; height:2px; background:var(--text); border-radius:2px; }
+  .nav-right{ display:flex; align-items:center; gap:10px; }
+  .icon-btn{ width:40px; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--panel); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:border-color .25s ease, transform .25s ease; }
+  .icon-btn:hover{ border-color:var(--sky); transform:translateY(-2px); }
+  .icon-btn svg{ width:17px; height:17px; }
+  .icon-btn .sun{ display:none; }
+  [data-theme="light"] .icon-btn .moon{ display:none; }
+  [data-theme="light"] .icon-btn .sun{ display:block; }
+  .snd-off{ display:none; }
+  #cmdk-hint{ font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; align-items:center; gap:4px; cursor:pointer; }
+  #cmdk-hint:hover{ border-color:var(--sky); }
+  @media (max-width:900px){ #cmdk-hint{ display:none; } }
+
+  /* ============ COMMAND PALETTE ============ */
+  #cmdk{ position:fixed; inset:0; z-index:300; display:none; align-items:flex-start; justify-content:center; padding-top:14vh; background:rgba(2,3,6,0.7); backdrop-filter:blur(6px); }
+  #cmdk.open{ display:flex; }
+  #cmdk-box{ width:min(560px,88vw); background:var(--panel); border:1px solid var(--sky); border-radius:16px; overflow:hidden; box-shadow:0 40px 90px -30px rgba(0,0,0,0.7); }
+  #cmdk-input{ width:100%; background:transparent; border:none; outline:none; padding:20px 22px; font-family:var(--font-mono); font-size:1rem; color:var(--text); border-bottom:1px solid var(--border); }
+  #cmdk-list{ max-height:320px; overflow-y:auto; }
+  .cmdk-item{ padding:13px 22px; font-family:var(--font-mono); font-size:0.86rem; color:var(--muted); display:flex; justify-content:space-between; cursor:pointer; }
+  .cmdk-item.active{ background:rgba(58,169,255,0.1); color:var(--text); }
+  .cmdk-item span.tag{ font-size:0.68rem; color:var(--sky); }
+
+  /* ============ SCROLL PROGRESS / SIDE NAV / BACK TO TOP (reused) ============ */
+  #scroll-progress{ position:fixed; top:0; left:0; height:2px; width:0%; background:linear-gradient(90deg,var(--sky),var(--violet),var(--coral)); z-index:100; }
+  #side-nav{ position:fixed; right:26px; top:50%; transform:translateY(-50%); z-index:55; display:flex; flex-direction:column; gap:16px; }
+  #side-nav .dot{ width:9px; height:9px; border-radius:50%; background:var(--border); border:1px solid var(--border); cursor:pointer; position:relative; transition:.3s; }
+  #side-nav .dot::after{ content:attr(data-label); position:absolute; right:20px; top:50%; transform:translateY(-50%); font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); white-space:nowrap; opacity:0; transition:opacity .25s ease; }
+  #side-nav .dot:hover::after{ opacity:1; }
+  #side-nav .dot.active{ background:var(--sky); border-color:var(--sky); transform:scale(1.4); box-shadow:0 0 10px 1px var(--sky); }
+  @media (max-width:900px){ #side-nav{ display:none; } }
+  #back-to-top{ position:fixed; bottom:28px; right:28px; z-index:60; width:46px; height:46px; border-radius:50%; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transform:translateY(10px); transition:.3s; }
+  #back-to-top.visible{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  #back-to-top svg{ width:17px; height:17px; }
+
+  /* ============ HERO ============ */
+  main{ position:relative; z-index:2; }
+  .hero{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:140px 24px 80px; position:relative; }
+  .eyebrow{ font-family:var(--font-mono); font-size:0.74rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sky); margin-bottom:20px; display:flex; align-items:center; gap:10px; opacity:0; }
+  .eyebrow::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--sky); box-shadow:0 0 10px 2px var(--sky); animation:pulse 2s infinite; }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .hero h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.2rem,7vw,5rem); line-height:1.05; letter-spacing:-0.02em; opacity:0; }
+  .hero h1 .grad{ background:linear-gradient(100deg,var(--sky) 10%,var(--violet) 55%,var(--coral) 95%); -webkit-background-clip:text; background-clip:text; color:transparent; background-size:200% auto; animation:shine 6s linear infinite; }
+  @keyframes shine{to{background-position:200% center;}}
+  .hero p.role{ font-family:var(--font-mono); font-size:clamp(0.92rem,2.2vw,1.15rem); color:var(--muted); margin-top:20px; max-width:640px; opacity:0; }
+  .hero-cta{ display:flex; gap:16px; margin-top:34px; flex-wrap:wrap; justify-content:center; opacity:0; }
+  .btn{ padding:13px 28px; border-radius:100px; font-weight:600; font-size:0.9rem; font-family:var(--font-mono); display:inline-flex; align-items:center; gap:8px; transition:transform .15s ease-out; }
+  .btn-primary{ background:linear-gradient(100deg,var(--sky),var(--violet)); color:#04060d; }
+  .btn-outline{ border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover, .btn-primary:hover{ transform:translateY(-3px); }
+
+  /* ============ SECTIONS SHELL ============ */
+  section{ padding:120px 0; position:relative; }
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .section-tag{ font-family:var(--font-mono); font-size:0.74rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--violet); margin-bottom:14px; display:block; }
+  .section-head h2{ font-family:var(--font-display); font-size:clamp(1.7rem,4vw,2.4rem); font-weight:700; letter-spacing:-0.01em; }
+  .section-head p{ color:var(--muted); margin-top:14px; font-size:1rem; }
+  .reveal{ opacity:0; transform:translateY(40px) scale(0.97); filter:blur(5px); transition:opacity .9s cubic-bezier(.16,.8,.3,1), transform .9s cubic-bezier(.16,.8,.3,1), filter .9s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+
+  /* ============ ABOUT ============ */
+  .about-grid{ display:grid; grid-template-columns:1.1fr 1fr; gap:60px; align-items:center; }
+  .about-text p{ color:var(--muted); margin-bottom:18px; font-size:1rem; }
+  .about-text strong{ color:var(--text); }
+  .stat-row{ display:flex; gap:30px; margin-top:30px; flex-wrap:wrap; }
+  .stat b{ font-family:var(--font-display); font-size:1.9rem; font-weight:700; background:linear-gradient(100deg,var(--sky),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; display:block; }
+  .stat span{ font-size:0.78rem; color:var(--muted); font-family:var(--font-mono); }
+  .orbit-box{ position:relative; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; }
+  .orbit-box .core{ width:92px; height:92px; border-radius:26px; background:linear-gradient(140deg,var(--sky),var(--violet)); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:1.5rem; color:#04060d; box-shadow:0 0 60px -10px rgba(58,169,255,0.6); z-index:3; }
+  .ring{ position:absolute; border:1px dashed var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .ring1{ width:220px; height:220px; animation:spin 22s linear infinite; }
+  .ring2{ width:320px; height:320px; animation:spin 34s linear infinite reverse; }
+  .ring3{ width:420px; height:420px; animation:spin 48s linear infinite; }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .node{ position:absolute; width:44px; height:44px; border-radius:12px; background:var(--panel); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.1rem; top:-22px; left:calc(50% - 22px); }
+  .ring1 .node{ background:rgba(58,169,255,0.12); border-color:rgba(58,169,255,0.4); }
+  .ring2 .node{ background:rgba(155,107,255,0.12); border-color:rgba(155,107,255,0.4); top:auto; bottom:-22px; }
+  .ring3 .node{ background:rgba(255,107,107,0.12); border-color:rgba(255,107,107,0.4); }
+
+  /* ============ SKILLS ============ */
+  .skills-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .skill-card{ background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:26px; position:relative; overflow:hidden; transition:transform .3s ease, border-color .3s ease; }
+  .skill-card::before{ content:''; position:absolute; inset:0; opacity:0; transition:opacity .3s ease; background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(58,169,255,0.12), transparent 60%); }
+  .skill-card:hover::before{ opacity:1; }
+  .skill-card:hover{ transform:translateY(-6px); border-color:rgba(58,169,255,0.35); }
+  .skill-icon{ width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:14px; background:linear-gradient(140deg,rgba(58,169,255,0.18),rgba(155,107,255,0.18)); }
+  .skill-card h3{ font-family:var(--font-display); font-size:1.02rem; font-weight:600; margin-bottom:8px; }
+  .skill-card p{ color:var(--muted); font-size:0.88rem; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+  .tag{ font-family:var(--font-mono); font-size:0.7rem; padding:3px 9px; border-radius:100px; background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--muted); }
+
+  /* ============ PROJECT GALAXY ============ */
+  #galaxy-wrap{ position:relative; height:100vh; margin-top:20px; border-radius:20px; overflow:hidden; border:1px solid var(--border); background:#000; }
+  #galaxy-canvas{ position:absolute; inset:0; width:100%; height:100%; }
+  #galaxy-hint{ position:absolute; top:20px; left:20px; z-index:5; font-family:var(--font-mono); font-size:0.72rem; color:var(--muted); background:rgba(5,8,16,0.6); border:1px solid var(--border); border-radius:10px; padding:8px 12px; }
+  #planet-panel{ position:absolute; bottom:24px; left:24px; right:24px; z-index:5; max-width:420px; background:rgba(13,20,36,0.88); backdrop-filter:blur(10px); border:1px solid var(--sky); border-radius:16px; padding:22px; opacity:0; pointer-events:none; transform:translateY(20px); transition:.35s ease; }
+  #planet-panel.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  #planet-panel .ptag{ font-family:var(--font-mono); font-size:0.7rem; color:var(--sky); text-transform:uppercase; letter-spacing:0.08em; }
+  #planet-panel h3{ font-family:var(--font-display); font-size:1.15rem; margin:8px 0; }
+  #planet-panel p{ color:var(--muted); font-size:0.85rem; }
+
+  /* ============ JOURNEY ============ */
+  .timeline{ position:relative; max-width:720px; margin:0 auto; }
+  .timeline::before{ content:''; position:absolute; left:19px; top:6px; bottom:6px; width:2px; background:linear-gradient(var(--sky),var(--violet),var(--coral)); opacity:0.5; }
+  .t-item{ position:relative; padding-left:60px; margin-bottom:42px; }
+  .t-item:last-child{ margin-bottom:0; }
+  .t-dot{ position:absolute; left:9px; top:2px; width:22px; height:22px; border-radius:50%; background:var(--bg); border:2px solid var(--sky); display:flex; align-items:center; justify-content:center; }
+  .t-dot::after{ content:''; width:8px; height:8px; border-radius:50%; background:var(--sky); box-shadow:0 0 12px 2px var(--sky); }
+  .t-date{ font-family:var(--font-mono); font-size:0.76rem; color:var(--muted); margin-bottom:6px; }
+  .t-item h3{ font-family:var(--font-display); font-size:1.06rem; font-weight:600; margin-bottom:6px; }
+  .t-item p{ color:var(--muted); font-size:0.9rem; }
+
+  /* ============ AI TERMINAL ============ */
+  .ai-terminal-panel{ background:var(--panel); border:1px solid var(--border); border-radius:18px; overflow:hidden; max-width:700px; margin:0 auto; box-shadow:0 30px 60px -30px rgba(0,0,0,0.5); }
+  .ai-messages{ height:260px; overflow-y:auto; padding:20px; font-family:var(--font-mono); font-size:0.84rem; display:flex; flex-direction:column; gap:12px; }
+  .ai-msg{ max-width:85%; padding:10px 14px; border-radius:12px; line-height:1.5; }
+  .ai-msg.bot{ background:rgba(58,169,255,0.08); border:1px solid rgba(58,169,255,0.2); align-self:flex-start; }
+  .ai-msg.user{ background:rgba(155,107,255,0.1); border:1px solid rgba(155,107,255,0.25); align-self:flex-end; }
+  .ai-input-row{ display:flex; border-top:1px solid var(--border); }
+  .ai-input-row input{ flex:1; background:transparent; border:none; outline:none; padding:15px 18px; font-family:var(--font-mono); font-size:0.84rem; color:var(--text); }
+  .ai-input-row button{ padding:0 22px; background:linear-gradient(100deg,var(--sky),var(--violet)); color:#04060d; border:none; font-weight:700; font-family:var(--font-mono); font-size:0.78rem; cursor:pointer; }
+  .ai-suggestions{ display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 16px; }
+  .ai-suggestions button{ font-family:var(--font-mono); font-size:0.7rem; padding:6px 11px; border-radius:100px; background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--muted); cursor:pointer; }
+  .ai-suggestions button:hover{ border-color:var(--sky); color:var(--text); }
+
+  /* ============ CONTACT ============ */
+  .contact-panel{ background:linear-gradient(150deg,rgba(58,169,255,0.08),rgba(155,107,255,0.08)); border:1px solid var(--border); border-radius:26px; padding:56px 36px; text-align:center; position:relative; overflow:hidden; }
+  .contact-panel h2{ font-family:var(--font-display); font-size:clamp(1.7rem,4vw,2.4rem); font-weight:700; }
+  .contact-panel p{ color:var(--muted); margin:16px auto 30px; max-width:460px; }
+  .contact-links{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .icon-link{ width:50px; height:50px; border-radius:13px; display:flex; align-items:center; justify-content:center; background:var(--panel); border:1px solid var(--border); transition:transform .25s ease, border-color .25s ease; }
+  .icon-link:hover{ transform:translateY(-4px); border-color:var(--sky); }
+  .icon-link svg{ width:20px; height:20px; }
+  footer{ text-align:center; padding:36px 24px; color:var(--muted); font-size:0.82rem; font-family:var(--font-mono); position:relative; z-index:2; }
+  footer span{ color:var(--sky); }
+
+  /* ============ ROBOT COMPANION ============ */
+  #robot{ position:fixed; z-index:70; width:52px; height:52px; pointer-events:none; transform:translate(-50%,-50%); transition:transform .05s linear; filter:drop-shadow(0 6px 16px rgba(58,169,255,0.35)); }
+  #robot svg{ width:100%; height:100%; }
+  #robot .arm{ transform-origin:38px 30px; }
+  #robot.waving .arm{ animation:wave .6s ease-in-out 3; }
+  @keyframes wave{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-35deg);}}
+  #robot-bubble{ position:fixed; z-index:70; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:8px 14px; font-family:var(--font-mono); font-size:0.72rem; white-space:nowrap; opacity:0; pointer-events:none; transition:.3s; transform:translateY(6px); }
+  #robot-bubble.show{ opacity:1; transform:translateY(0); }
+  @media (max-width:900px){ #robot,#robot-bubble{ display:none; } }
+
+  /* ============ ACHIEVEMENTS ============ */
+  #achv-badge{ display:flex; align-items:center; gap:6px; padding:7px 12px; border-radius:100px; border:1px solid var(--border); background:var(--panel); font-family:var(--font-mono); font-size:0.72rem; color:var(--muted); cursor:pointer; }
+  #achv-panel{ position:fixed; top:70px; right:26px; z-index:90; width:270px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:16px; opacity:0; pointer-events:none; transform:translateY(-8px); transition:.25s ease; }
+  #achv-panel.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  #achv-panel h4{ font-family:var(--font-display); font-size:0.92rem; margin-bottom:10px; }
+  .achv-item{ display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:0.78rem; }
+  .achv-item:first-of-type{ border-top:none; }
+  .achv-item .ic{ font-size:1.15rem; width:24px; text-align:center; }
+  .achv-item.locked{ opacity:0.35; }
+  .achv-item .name{ font-weight:600; display:block; }
+  .achv-item .desc{ color:var(--muted); font-size:0.7rem; display:block; }
+  .toast-stack{ position:fixed; top:80px; right:26px; z-index:95; display:flex; flex-direction:column; gap:10px; }
+  .toast{ background:var(--panel); border:1px solid var(--sky); border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:10px; min-width:210px; font-size:0.8rem; animation:toastIn .4s ease forwards, toastOut .4s ease forwards 3.6s; }
+  @keyframes toastIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(30px);}}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:860px){
+    .about-grid{ grid-template-columns:1fr; gap:44px; }
+    .orbit-box{ order:-1; max-width:300px; margin:0 auto; }
+  }
+  @media (max-width:720px){
+    .nav-links{ position:fixed; top:0; right:0; height:100vh; width:min(78vw,300px); background:var(--bg-soft); flex-direction:column; padding:100px 30px 30px; transform:translateX(100%); transition:.4s ease; gap:24px; border-left:1px solid var(--border); }
+    .nav-links.open{ transform:translateX(0); }
+    .nav-toggle{ display:flex; }
+    section{ padding:80px 0; }
+    #galaxy-wrap{ height:70vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ BOOT SEQUENCE ============ -->
+<div id="boot">
+  <div id="boot-lines"></div>
+  <div id="boot-bar"><div id="boot-bar-fill"></div></div>
+  <div id="boot-skip">CLICK OR PRESS ANY KEY TO SKIP</div>
+</div>
+
+<!-- ============ 3D BACKGROUND ============ -->
+<canvas id="grid-canvas"></canvas>
+<div id="vignette"></div>
+<div id="rain-overlay"></div>
+<div id="weather-hud"><span class="dot"></span><span id="weather-text">Reading local sky…</span></div>
+
+<div id="scroll-progress"></div>
+
+<div id="robot">
+  <svg viewBox="0 0 60 60">
+    <rect x="16" y="20" width="28" height="24" rx="8" fill="#0d1424" stroke="#3aa9ff" stroke-width="1.5"/>
+    <circle cx="25" cy="31" r="3" fill="#3aa9ff"/>
+    <circle cx="35" cy="31" r="3" fill="#9b6bff"/>
+    <rect x="24" y="38" width="12" height="2.5" rx="1.2" fill="#ff6b6b"/>
+    <rect x="27" y="10" width="6" height="10" rx="3" fill="#0d1424" stroke="#3aa9ff" stroke-width="1.5"/>
+    <circle cx="30" cy="8" r="3" fill="#3aa9ff"/>
+    <line class="arm" x1="16" y1="28" x2="6" y2="24" stroke="#3aa9ff" stroke-width="3" stroke-linecap="round"/>
+    <line x1="44" y1="28" x2="52" y2="32" stroke="#9b6bff" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="robot-bubble"></div>
+<div id="achv-panel" onclick="event.stopPropagation()"></div>
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ============ COMMAND PALETTE ============ -->
+<div id="cmdk">
+  <div id="cmdk-box">
+    <input id="cmdk-input" type="text" placeholder="Type a command… (try 'projects', 'theme', 'contact')" autocomplete="off">
+    <div id="cmdk-list"></div>
+  </div>
+</div>
+
+<header>
+  <nav>
+    <div class="logo">SUHAIB<span>.OS</span></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Galaxy</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#ask-ai">Ask AI</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <div id="cmdk-hint">⌘K</div>
+      <button id="achv-badge">🏆 <span id="achv-count">0/6</span></button>
+      <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound">
+        <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>
+        <svg class="snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M17 8l6 8M23 8l-6 8"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark/light mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<div id="side-nav">
+  <div class="dot" data-target="about" data-label="About"></div>
+  <div class="dot" data-target="skills" data-label="Skills"></div>
+  <div class="dot" data-target="projects" data-label="Galaxy"></div>
+  <div class="dot" data-target="journey" data-label="Journey"></div>
+  <div class="dot" data-target="ask-ai" data-label="Ask AI"></div>
+  <div class="dot" data-target="contact" data-label="Contact"></div>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow" id="eyebrowText">SYSTEM ONLINE</div>
+    <h1><span id="decodeName">Muhammad Suhaib</span><br><span class="grad">runs on cloud infrastructure</span></h1>
+    <p class="role">BSCS Student · University of the Punjab · from Gujranwala, Pakistan · booting a career in <b>Cloud Engineering</b></p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary magnetic">Enter the Galaxy →</a>
+      <a href="#ask-ai" class="btn btn-outline magnetic">Talk to Suhaib-Bot</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <span class="section-tag">01 · Identity</span>
+          <h2 style="font-family:var(--font-display); font-size:clamp(1.7rem,4vw,2.4rem); font-weight:700; margin-bottom:20px;">Engineering reliable systems in the cloud</h2>
+          <p>I'm <strong>Muhammad Suhaib</strong>, a <strong>BSCS</strong> student from <strong>Gujranwala, Pakistan</strong>, currently studying at the <strong>University of the Punjab</strong>, passionate about cloud engineering. I focus on designing infrastructure that's scalable, secure, and cost-efficient — AWS, containers, and automation pipelines that turn fragile deployments into dependable systems.</p>
+          <p>This site is my own small lab: every section below is a live system, not just a page.</p>
+          <div class="stat-row">
+            <div class="stat"><b>BSCS</b><span>PUNJAB UNIVERSITY</span></div>
+            <div class="stat"><b>Cloud</b><span>PRIMARY FOCUS</span></div>
+            <div class="stat"><b>∞</b><span>CURIOSITY DRIVEN</span></div>
+          </div>
+        </div>
+        <div class="orbit-box reveal">
+          <div class="ring ring3"><div class="node">🔐</div></div>
+          <div class="ring ring2"><div class="node">🐳</div></div>
+          <div class="ring ring1"><div class="node">☁️</div></div>
+          <div class="core">MS</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-tag">02 · Subsystems</span>
+        <h2>What I work with</h2>
+        <p>A toolkit built around cloud platforms, automation, and reliable delivery.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal"><div class="skill-icon">☁️</div><h3>Cloud Platforms</h3><p>Designing and deploying infrastructure across major cloud providers.</p><div class="tag-row"><span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">GCP</span></div></div>
+        <div class="skill-card reveal"><div class="skill-icon">⚙️</div><h3>DevOps & CI/CD</h3><p>Building automated pipelines that ship code safely and fast.</p><div class="tag-row"><span class="tag">GitHub Actions</span><span class="tag">Docker</span></div></div>
+        <div class="skill-card reveal"><div class="skill-icon">🧱</div><h3>Infrastructure as Code</h3><p>Provisioning reproducible environments from version-controlled configs.</p><div class="tag-row"><span class="tag">Terraform</span></div></div>
+        <div class="skill-card reveal"><div class="skill-icon">🖧</div><h3>Networking & Security</h3><p>Setting up secure VPCs, load balancers, and access controls.</p><div class="tag-row"><span class="tag">VPC</span><span class="tag">IAM</span></div></div>
+        <div class="skill-card reveal"><div class="skill-icon">📊</div><h3>Monitoring</h3><p>Instrumenting systems so issues are caught before they cause downtime.</p><div class="tag-row"><span class="tag">CloudWatch</span><span class="tag">Grafana</span></div></div>
+        <div class="skill-card reveal"><div class="skill-icon">🗄️</div><h3>Databases</h3><p>Managing relational and NoSQL data stores at scale.</p><div class="tag-row"><span class="tag">PostgreSQL</span><span class="tag">Redis</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-tag">03 · Navigation</span>
+        <h2>Project Galaxy</h2>
+        <p>Scroll to fly between systems. Click a planet to open its file.</p>
+      </div>
+      <div id="galaxy-wrap" class="reveal">
+        <canvas id="galaxy-canvas"></canvas>
+        <div id="galaxy-hint">🖱️ move to look around · scroll to travel · click a planet</div>
+        <div id="planet-panel">
+          <span class="ptag" id="planetTag">Infrastructure</span>
+          <h3 id="planetTitle">Auto-Scaling Web Cluster</h3>
+          <p id="planetDesc">A resilient multi-AZ architecture on AWS with auto-scaling groups, load balancing, and automated failover.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-tag">04 · Timeline</span>
+        <h2>Education & experience</h2>
+        <p>The path that shaped my engineering foundation.</p>
+      </div>
+      <div class="timeline">
+        <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">Cloud Engineering</div><h3>Cloud Infrastructure Learner</h3><p>Designing and maintaining scalable cloud environments, automating deployments, and improving system reliability.</p></div>
+        <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">Current</div><h3>BSCS — University of the Punjab</h3><p>Built a strong foundation in algorithms, systems design, networking, and software engineering principles.</p></div>
+        <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">Foundations</div><h3>Self-Driven Cloud Learning</h3><p>Started hands-on with virtual labs, exploring AWS core services and automation tooling.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ask-ai">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-tag">05 · Console</span>
+        <h2>Ask Suhaib-Bot</h2>
+        <p>A guided assistant that knows my skills, projects, and background — try a question below.</p>
+      </div>
+      <div class="ai-terminal-panel reveal">
+        <div class="ai-messages" id="aiMessages">
+          <div class="ai-msg bot">Hey! I'm Suhaib-Bot 🤖 — ask me about skills, projects, education, or how to get in touch.</div>
+        </div>
+        <div class="ai-suggestions">
+          <button data-q="What are your skills?">What are your skills?</button>
+          <button data-q="Tell me about your projects">Tell me about your projects</button>
+          <button data-q="Where do you study?">Where do you study?</button>
+          <button data-q="How can I hire you?">How can I hire you?</button>
+        </div>
+        <div class="ai-input-row">
+          <input id="aiInput" type="text" placeholder="Type a question and hit enter…" autocomplete="off">
+          <button id="aiSend">Ask</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-panel reveal">
+        <h2>Let's build something reliable</h2>
+        <p>Open to cloud engineering roles, freelance infrastructure work, and collaboration on interesting systems.</p>
+        <div class="contact-links">
+          <a class="icon-link" href="mailto:muhammadsuhaib916@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="#3aa9ff" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg></a>
+          <a class="icon-link" href="https://github.com/muhammadsuhaib916-dev" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="1.6"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.36 1.08 2.93.83.09-.65.35-1.08.64-1.33-2.22-.25-4.55-1.11-4.55-4.95 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a class="icon-link" href="https://www.linkedin.com/in/muhammad-suhaib916/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="#9b6bff" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 13v4"/></svg></a>
+          <a class="icon-link" href="https://www.instagram.com/malik_suhaib67/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M17.5 6.5h.01"/></svg></a>
+          <a class="icon-link" href="https://x.com/suhaibxof" target="_blank" rel="noopener" aria-label="Twitter / X"><svg viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="1.6"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button id="back-to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<footer>Designed & built by <span>Muhammad Suhaib</span> · © 2026</footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= BOOT SEQUENCE ================= */
+const bootLines = [
+  'INITIALIZING SUHAIB.OS v2035 ...',
+  'LOADING NEURAL INTERFACE ...',
+  'MOUNTING CLOUD SUBSYSTEMS ... [AWS] [DOCKER] [TERRAFORM]',
+  'CALIBRATING SENSORS ... cursor / scroll / time / weather',
+  'SYSTEM STATUS: ALL GREEN',
+  'WELCOME, VISITOR.'
+];
+const bootEl = document.getElementById('boot');
+const bootLinesEl = document.getElementById('boot-lines');
+const bootBarFill = document.getElementById('boot-bar-fill');
+let bootDone = false;
+
+function finishBoot(){
+  if(bootDone) return;
+  bootDone = true;
+  gsap.to(bootEl, { opacity:0, duration:0.6, onComplete:() => bootEl.style.display='none' });
+  gsap.from('.eyebrow, .hero h1, .hero p.role, .hero-cta', { opacity:0, y:24, duration:0.9, stagger:0.12, ease:'power3.out', delay:0.1 });
+}
+async function runBoot(){
+  for(let i=0;i<bootLines.length;i++){
+    const div = document.createElement('div');
+    div.className = 'l';
+    div.textContent = '> ' + bootLines[i];
+    bootLinesEl.appendChild(div);
+    gsap.to(div, { opacity:1, duration:0.15 });
+    gsap.to(bootBarFill, { width: ((i+1)/bootLines.length*100)+'%', duration:0.3 });
+    await new Promise(r => setTimeout(r, 420));
+  }
+  await new Promise(r => setTimeout(r, 500));
+  finishBoot();
+}
+runBoot();
+window.addEventListener('keydown', finishBoot, { once:true });
+bootEl.addEventListener('click', finishBoot);
+
+/* ================= THEME TOGGLE ================= */
+const root = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('ms-theme');
+if(savedTheme) root.setAttribute('data-theme', savedTheme);
+themeToggle.addEventListener('click', () => {
+  const cur = root.getAttribute('data-theme') === 'light' ? 'light':'dark';
+  const next = cur === 'light' ? 'dark':'light';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('ms-theme', next);
+  unlockAchievement('shift');
+});
+
+/* ================= SOUND ENGINE ================= */
+let soundOn = localStorage.getItem('ms-sound') !== 'off';
+let audioCtx = null;
+function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } return audioCtx; }
+function blip(freq=440, dur=0.06, type='sine', vol=0.05){
+  if(!soundOn) return;
+  try{
+    const ctx = ensureAudio();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+const soundToggle = document.getElementById('sound-toggle');
+function refreshSoundIcon(){
+  soundToggle.querySelector('.snd-on').style.display = soundOn ? 'block':'none';
+  soundToggle.querySelector('.snd-off').style.display = soundOn ? 'none':'block';
+}
+refreshSoundIcon();
+soundToggle.addEventListener('click', () => {
+  soundOn = !soundOn; localStorage.setItem('ms-sound', soundOn?'on':'off'); refreshSoundIcon();
+  if(soundOn) blip(660,0.08);
+});
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => blip(880,0.03,'sine',0.02));
+  el.addEventListener('click', () => blip(520,0.05,'triangle',0.04));
+});
+
+/* ================= DECODE HERO NAME ================= */
+const decodeEl = document.getElementById('decodeName');
+const finalName = decodeEl.textContent;
+const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*';
+function decodeText(el, text, duration=900){
+  let frame = 0;
+  const totalFrames = Math.round(duration/30);
+  const reveal = text.split('').map((c,i) => Math.round((i/text.length)*totalFrames*0.7));
+  const iv = setInterval(() => {
+    let out = '';
+    for(let i=0;i<text.length;i++){
+      if(text[i]===' '){ out+=' '; continue; }
+      out += (frame >= reveal[i] + totalFrames*0.3) ? text[i] : glyphs[Math.floor(Math.random()*glyphs.length)];
+    }
+    el.textContent = out; frame++;
+    if(frame > totalFrames){ el.textContent = text; clearInterval(iv); }
+  }, 30);
+}
+setTimeout(() => decodeText(decodeEl, finalName), bootLines.length*450);
+
+/* ================= COMMAND PALETTE ================= */
+const cmdk = document.getElementById('cmdk');
+const cmdkInput = document.getElementById('cmdk-input');
+const cmdkList = document.getElementById('cmdk-list');
+const commands = [
+  { label:'Go to About', tag:'nav', run:() => scrollToId('about') },
+  { label:'Go to Skills', tag:'nav', run:() => scrollToId('skills') },
+  { label:'Go to Project Galaxy', tag:'nav', run:() => scrollToId('projects') },
+  { label:'Go to Journey', tag:'nav', run:() => scrollToId('journey') },
+  { label:'Ask Suhaib-Bot', tag:'nav', run:() => scrollToId('ask-ai') },
+  { label:'Go to Contact', tag:'nav', run:() => scrollToId('contact') },
+  { label:'Toggle theme', tag:'system', run:() => themeToggle.click() },
+  { label:'Toggle sound', tag:'system', run:() => soundToggle.click() },
+  { label:'Show achievements', tag:'system', run:() => document.getElementById('achv-badge').click() },
+  { label:'Email me', tag:'contact', run:() => window.location.href='mailto:muhammadsuhaib916@gmail.com' },
+  { label:'Open GitHub', tag:'contact', run:() => window.open('https://github.com/muhammadsuhaib916-dev','_blank') },
+];
+function scrollToId(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+let cmdkActive = 0;
+function renderCmdk(filter=''){
+  const f = filter.toLowerCase();
+  const filtered = commands.filter(c => c.label.toLowerCase().includes(f));
+  cmdkList.innerHTML = filtered.map((c,i) => `<div class="cmdk-item ${i===cmdkActive?'active':''}" data-idx="${i}">${c.label}<span class="tag">${c.tag}</span></div>`).join('') || '<div class="cmdk-item">No matches</div>';
+  return filtered;
+}
+function openCmdk(){ cmdk.classList.add('open'); cmdkInput.value=''; cmdkActive=0; renderCmdk(); setTimeout(()=>cmdkInput.focus(),50); unlockAchievement('operator'); }
+function closeCmdk(){ cmdk.classList.remove('open'); }
+document.getElementById('cmdk-hint').addEventListener('click', openCmdk);
+window.addEventListener('keydown', (e) => {
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); cmdk.classList.contains('open') ? closeCmdk() : openCmdk(); }
+  if(e.key === 'Escape') closeCmdk();
+});
+cmdkInput.addEventListener('input', () => { cmdkActive=0; renderCmdk(cmdkInput.value); });
+cmdkInput.addEventListener('keydown', (e) => {
+  const filtered = renderCmdk(cmdkInput.value);
+  if(e.key === 'ArrowDown'){ cmdkActive = Math.min(cmdkActive+1, filtered.length-1); renderCmdk(cmdkInput.value); }
+  if(e.key === 'ArrowUp'){ cmdkActive = Math.max(cmdkActive-1, 0); renderCmdk(cmdkInput.value); }
+  if(e.key === 'Enter' && filtered[cmdkActive]){ filtered[cmdkActive].run(); closeCmdk(); }
+});
+cmdkList.addEventListener('click', (e) => {
+  const item = e.target.closest('.cmdk-item');
+  if(!item) return;
+  const filtered = renderCmdk(cmdkInput.value);
+  const idx = parseInt(item.dataset.idx);
+  if(filtered[idx]){ filtered[idx].run(); closeCmdk(); }
+});
+cmdk.addEventListener('click', (e) => { if(e.target === cmdk) closeCmdk(); });
+
+/* ================= WEATHER + TIME REACTIVE ENV ================= */
+let envState = { mode:'clear', hour:new Date().getHours() };
+const weatherHud = document.getElementById('weather-hud');
+const weatherText = document.getElementById('weather-text');
+const rainOverlay = document.getElementById('rain-overlay');
+
+function applyTimeOnly(){
+  const h = envState.hour;
+  let label = 'Clear skies';
+  if(h>=5 && h<8){ envState.mode='dawn'; label='Dawn light'; }
+  else if(h>=8 && h<17){ envState.mode='day'; label='Daylight'; }
+  else if(h>=17 && h<20){ envState.mode='dusk'; label='Dusk'; }
+  else { envState.mode='night'; label='Night sky'; }
+  weatherText.textContent = label + ' · local time';
+  weatherHud.classList.add('show');
+}
+applyTimeOnly();
+
+async function fetchWeather(){
+  try{
+    const pos = await new Promise((res, rej) => {
+      if(!navigator.geolocation) return rej();
+      navigator.geolocation.getCurrentPosition(res, rej, { timeout:4000 });
+    });
+    const { latitude, longitude } = pos.coords;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code,is_day`);
+    const data = await r.json();
+    const code = data.current.weather_code;
+    const isDay = data.current.is_day;
+    let label = 'Clear skies';
+    if(code >= 51 && code <= 67){ envState.mode='rain'; label='Rain detected nearby'; rainOverlay.classList.add('active'); }
+    else if(code >= 71 && code <= 86){ envState.mode='snow'; label='Snow in the air'; }
+    else if(code >= 95){ envState.mode='storm'; label='Storm systems active'; rainOverlay.classList.add('active'); }
+    else if(code >= 45 && code <= 48){ envState.mode='fog'; label='Fog rolling in'; }
+    else { label = isDay ? 'Clear skies' : 'Clear night'; }
+    weatherText.textContent = label;
+    unlockAchievement('weather');
+  }catch(e){ /* keep time-only fallback silently */ }
+}
+fetchWeather();
+
+/* ================= ROBOT COMPANION ================= */
+const robot = document.getElementById('robot');
+const robotBubble = document.getElementById('robot-bubble');
+let robotX = window.innerWidth/2, robotY = window.innerHeight/2, robotTX=robotX, robotTY=robotY;
+const isFine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(isFine){
+  window.addEventListener('mousemove', (e) => { robotTX = e.clientX+46; robotTY = e.clientY+46; });
+  (function animRobot(){
+    robotX += (robotTX-robotX)*0.08; robotY += (robotTY-robotY)*0.08;
+    robot.style.transform = `translate(${robotX}px, ${robotY}px)`;
+    robotBubble.style.left = (robotX+34)+'px'; robotBubble.style.top = (robotY-26)+'px';
+    requestAnimationFrame(animRobot);
+  })();
+  function showBubble(t, d=2600){ robotBubble.textContent=t; robotBubble.classList.add('show'); setTimeout(()=>robotBubble.classList.remove('show'), d); }
+  setTimeout(() => showBubble("Hey! I'm Suhaib-bot 👋 Try ⌘K to navigate."), 6800);
+  function waveRobot(){ robot.classList.add('waving'); setTimeout(()=>robot.classList.remove('waving'), 1900); }
+  setInterval(waveRobot, 15000);
+  robot.style.pointerEvents='auto';
+  robot.addEventListener('click', () => { waveRobot(); showBubble("Fly through the Project Galaxy below 🚀"); unlockAchievement('robot'); });
+}
+
+/* ================= ACHIEVEMENTS ================= */
+const ACHIEVEMENTS = {
+  party:{icon:'🎉',name:'Party Starter',desc:'Explored the whole system'},
+  shift:{icon:'🌗',name:'Shape Shifter',desc:'Toggled dark / light mode'},
+  robot:{icon:'🤖',name:'Robot Friend',desc:'Said hi to the robot'},
+  curious:{icon:'💬',name:'Curious Mind',desc:'Asked Suhaib-bot a question'},
+  operator:{icon:'⌨️',name:'System Operator',desc:'Opened the command palette'},
+  weather:{icon:'🌦️',name:'Sky Reader',desc:'Synced live weather data'}
+};
+let unlocked = JSON.parse(localStorage.getItem('ms-achievements')||'[]');
+const toastStack = document.getElementById('toastStack');
+const achvCount = document.getElementById('achv-count');
+const achvPanel = document.getElementById('achv-panel');
+function renderAchvPanel(){
+  achvCount.textContent = `${unlocked.length}/${Object.keys(ACHIEVEMENTS).length}`;
+  achvPanel.innerHTML = '<h4>Achievements</h4>' + Object.entries(ACHIEVEMENTS).map(([k,a]) => {
+    const u = unlocked.includes(k);
+    return `<div class="achv-item ${u?'':'locked'}"><div class="ic">${a.icon}</div><div><span class="name">${a.name}</span><span class="desc">${a.desc}</span></div></div>`;
+  }).join('');
+}
+renderAchvPanel();
+function unlockAchievement(key){
+  if(unlocked.includes(key)) return;
+  unlocked.push(key); localStorage.setItem('ms-achievements', JSON.stringify(unlocked)); renderAchvPanel();
+  const a = ACHIEVEMENTS[key];
+  const toast = document.createElement('div'); toast.className='toast';
+  toast.innerHTML = `<div style="font-size:1.4rem">${a.icon}</div><div><b>Achievement unlocked</b><br><span style="color:var(--muted)">${a.name}</span></div>`;
+  toastStack.appendChild(toast); blip(1000,0.12,'triangle',0.05);
+  setTimeout(()=>toast.remove(),4000);
+}
+document.getElementById('achv-badge').addEventListener('click', () => achvPanel.classList.toggle('show'));
+document.addEventListener('click', () => achvPanel.classList.remove('show'));
+document.querySelector('footer').addEventListener('click', () => {}, {once:true});
+new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting) unlockAchievement('party'); }); }, { threshold:0.5 }).observe(document.querySelector('footer'));
+
+/* ================= AI TERMINAL ================= */
+const aiMessages = document.getElementById('aiMessages');
+const aiInput = document.getElementById('aiInput');
+const aiSend = document.getElementById('aiSend');
+const knowledgeBase = [
+  { keys:['skill','tech','stack','know','tools'], reply:"I work with AWS, Docker, Terraform, CI/CD pipelines (GitHub Actions), networking & security (VPC, IAM), and monitoring tools like CloudWatch and Grafana." },
+  { keys:['project','work','built','portfolio','galaxy'], reply:"Check the Project Galaxy above — fly through it and click each planet for details on my cloud infrastructure projects." },
+  { keys:['study','university','education','degree','school','punjab','gujranwala'], reply:"I'm a BSCS student from Gujranwala, Pakistan, currently studying at the University of the Punjab, with a focus on cloud engineering." },
+  { keys:['hire','contact','reach','email','work with','job','freelance'], reply:"You can reach me at muhammadsuhaib916@gmail.com, or connect on LinkedIn / GitHub — links are in the Contact section below." },
+  { keys:['cloud','aws','azure','gcp'], reply:"Cloud engineering is my main focus — designing scalable, secure, cost-efficient infrastructure, mostly on AWS." },
+  { keys:['github'], reply:"github.com/muhammadsuhaib916-dev" },
+  { keys:['linkedin'], reply:"linkedin.com/in/muhammad-suhaib916" },
+  { keys:['hello','hi','hey','salam'], reply:"Hey there! 👋 Ask me about my skills, projects, education, or how to get in touch." },
+  { keys:['robot','bot','you real','are you ai'], reply:"I'm a scripted guide, not a full AI model — built this way so the site stays fast, free, and safe to host publicly." }
+];
+function aiRespond(q){
+  const s = q.toLowerCase();
+  const m = knowledgeBase.find(k => k.keys.some(key => s.includes(key)));
+  return m ? m.reply : "I'm not sure about that one — try asking about my skills, projects, education, or how to get in touch!";
+}
+function addAiMessage(text, sender){
+  const el = document.createElement('div'); el.className='ai-msg '+sender; el.textContent=text;
+  aiMessages.appendChild(el); aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+function handleAiQuestion(q){
+  if(!q.trim()) return;
+  addAiMessage(q,'user'); unlockAchievement('curious');
+  setTimeout(() => addAiMessage(aiRespond(q),'bot'), 400);
+}
+aiSend.addEventListener('click', () => { handleAiQuestion(aiInput.value); aiInput.value=''; });
+aiInput.addEventListener('keydown', (e) => { if(e.key==='Enter'){ handleAiQuestion(aiInput.value); aiInput.value=''; } });
+document.querySelectorAll('.ai-suggestions button').forEach(btn => btn.addEventListener('click', () => handleAiQuestion(btn.dataset.q)));
+
+/* ================= NAV / SCROLL / REVEAL (shared) ================= */
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+navToggle.addEventListener('click', () => { navLinks.classList.toggle('open'); });
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+const scrollBar = document.getElementById('scroll-progress');
+const backToTop = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  scrollBar.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  backToTop.classList.toggle('visible', h.scrollTop>600);
+});
+backToTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+const sideDots = document.querySelectorAll('#side-nav .dot');
+const trackedSections = ['about','skills','projects','journey','ask-ai','contact'].map(id => document.getElementById(id));
+sideDots.forEach(dot => dot.addEventListener('click', () => scrollToId(dot.dataset.target)));
+window.addEventListener('scroll', () => {
+  let current = '';
+  trackedSections.forEach(sec => { if(sec && window.scrollY >= sec.offsetTop - window.innerHeight/2) current = sec.id; });
+  sideDots.forEach(dot => dot.classList.toggle('active', dot.dataset.target === current));
+});
+
+const revealEls = document.querySelectorAll('.reveal');
+revealEls.forEach(el => {
+  const grid = el.closest('.skills-grid');
+  if(grid){ const idx = Array.from(grid.children).indexOf(el); el.style.transitionDelay = (idx*90)+'ms'; }
+});
+new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); } });
+}, { threshold:0.15 }).observe ? revealEls.forEach(el => {
+  new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, { threshold:0.15 }).observe(el);
+}) : null;
+
+document.querySelectorAll('.skill-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    card.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+});
+document.querySelectorAll('.magnetic').forEach(btn => {
+  btn.addEventListener('mousemove', (e) => {
+    const r = btn.getBoundingClientRect();
+    btn.style.transform = `translate(${(e.clientX-r.left-r.width/2)*0.25}px, ${(e.clientY-r.top-r.height/2)*0.35}px)`;
+  });
+  btn.addEventListener('mouseleave', () => btn.style.transform='translate(0,0)');
+});
+
+/* ================= THREE.JS — TRON GRID BACKGROUND ================= */
+const gridCanvas = document.getElementById('grid-canvas');
+const gridScene = new THREE.Scene();
+const gridCamera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 200);
+gridCamera.position.set(0, 4, 9);
+gridCamera.lookAt(0,0,-10);
+const gridRenderer = new THREE.WebGLRenderer({ canvas:gridCanvas, antialias:true, alpha:true });
+gridRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+gridRenderer.setSize(innerWidth, innerHeight);
+
+function getVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function colorFromVar(name, fallback){
+  const v = getVar(name) || fallback;
+  return new THREE.Color(v);
+}
+
+const gridGroup = new THREE.Group();
+gridScene.add(gridGroup);
+const gridSize = 60, gridDiv = 40;
+const gridMat = new THREE.LineBasicMaterial({ color: colorFromVar('--sky','#3aa9ff'), transparent:true, opacity:0.35 });
+const gridGeo = new THREE.BufferGeometry();
+const gridPts = [];
+for(let i=-gridDiv;i<=gridDiv;i++){
+  const p = (i/gridDiv)*gridSize/2;
+  gridPts.push(-gridSize/2,0,p, gridSize/2,0,p);
+  gridPts.push(p,0,-gridSize/2, p,0,gridSize/2);
+}
+gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts,3));
+const gridLines = new THREE.LineSegments(gridGeo, gridMat);
+gridLines.position.z = -10;
+gridGroup.add(gridLines);
+
+const starGeo = new THREE.BufferGeometry();
+const starCount = 900;
+const starPos = new Float32Array(starCount*3);
+for(let i=0;i<starCount;i++){
+  starPos[i*3] = (Math.random()-0.5)*120;
+  starPos[i*3+1] = Math.random()*60;
+  starPos[i*3+2] = (Math.random()-0.5)*120 - 20;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
+const starMat = new THREE.PointsMaterial({ color:0xffffff, size:0.12, transparent:true, opacity:0.7 });
+const starPoints = new THREE.Points(starGeo, starMat);
+gridScene.add(starPoints);
+
+let gridFog = new THREE.Fog(0x000000, 8, 40);
+gridScene.fog = gridFog;
+
+let mouseNX=0, mouseNY=0;
+window.addEventListener('mousemove', (e) => {
+  mouseNX = (e.clientX/innerWidth - 0.5);
+  mouseNY = (e.clientY/innerHeight - 0.5);
+});
+
+function updateEnvironmentVisuals(){
+  const col = getVar('--sky') || '#3aa9ff';
+  gridMat.color = colorFromVar('--sky','#3aa9ff');
+  const bg = getVar('--bg') || '#050810';
+  gridFog.color = new THREE.Color(bg);
+  document.body.style.setProperty('--grid-col-live', col);
+}
+updateEnvironmentVisuals();
+const themeObserver = new MutationObserver(updateEnvironmentVisuals);
+themeObserver.observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+
+let scrollVelocity = 0, lastScrollY = 0, lastScrollT = performance.now();
+window.addEventListener('scroll', () => {
+  const now = performance.now();
+  const dt = Math.max(now-lastScrollT, 1);
+  scrollVelocity = (window.scrollY - lastScrollY) / dt;
+  lastScrollY = window.scrollY; lastScrollT = now;
+});
+
+let gridT = 0;
+function animateGrid(){
+  gridT += 0.005;
+  gridLines.position.z = -10 + ((gridT*6) % 3);
+  starPoints.rotation.y += 0.0004;
+  gridCamera.position.x += (mouseNX*2 - gridCamera.position.x)*0.03;
+  gridCamera.position.y += (4 - mouseNY*1.5 - gridCamera.position.y)*0.03;
+  gridCamera.lookAt(0,0,-10);
+  const speedTilt = Math.max(-0.3, Math.min(0.3, scrollVelocity*3));
+  gridCamera.rotation.z += (speedTilt - gridCamera.rotation.z)*0.05;
+  scrollVelocity *= 0.9;
+  gridRenderer.render(gridScene, gridCamera);
+  requestAnimationFrame(animateGrid);
+}
+animateGrid();
+window.addEventListener('resize', () => {
+  gridCamera.aspect = innerWidth/innerHeight; gridCamera.updateProjectionMatrix();
+  gridRenderer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= THREE.JS — PROJECT GALAXY ================= */
+const galaxyCanvas = document.getElementById('galaxy-canvas');
+const galaxyWrap = document.getElementById('galaxy-wrap');
+const galaxyScene = new THREE.Scene();
+const galaxyCamera = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+const galaxyRenderer = new THREE.WebGLRenderer({ canvas:galaxyCanvas, antialias:true });
+galaxyRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+function resizeGalaxy(){
+  const r = galaxyWrap.getBoundingClientRect();
+  galaxyRenderer.setSize(r.width, r.height);
+  galaxyCamera.aspect = r.width/r.height;
+  galaxyCamera.updateProjectionMatrix();
+}
+resizeGalaxy();
+window.addEventListener('resize', resizeGalaxy);
+
+const galaxyStarGeo = new THREE.BufferGeometry();
+const gStarCount = 1400;
+const gStarPos = new Float32Array(gStarCount*3);
+function seededRandom(seed){ let s = seed; return () => { s = (s*9301+49297)%233280; return s/233280; }; }
+const rnd = seededRandom(42);
+for(let i=0;i<gStarCount;i++){
+  gStarPos[i*3] = (rnd()-0.5)*100;
+  gStarPos[i*3+1] = (rnd()-0.5)*100;
+  gStarPos[i*3+2] = (rnd()-0.5)*200 - 40;
+}
+galaxyStarGeo.setAttribute('position', new THREE.BufferAttribute(gStarPos,3));
+const galaxyStarMat = new THREE.PointsMaterial({ color:0xffffff, size:0.16, transparent:true, opacity:0.85 });
+galaxyScene.add(new THREE.Points(galaxyStarGeo, galaxyStarMat));
+
+const ambient = new THREE.AmbientLight(0x404060, 1.2);
+galaxyScene.add(ambient);
+const point1 = new THREE.PointLight(0x3aa9ff, 3, 60);
+point1.position.set(0,5,0);
+galaxyScene.add(point1);
+
+const projectData = [
+  { z:-15, tag:'Infrastructure', title:'Auto-Scaling Web Cluster', desc:'A resilient multi-AZ architecture on AWS with auto-scaling groups, load balancing, and automated failover.', color:0x3aa9ff },
+  { z:-50, tag:'DevOps', title:'Zero-Downtime CI/CD Pipeline', desc:'End-to-end deployment pipeline with blue-green releases, automated testing gates, and rollback triggers.', color:0x9b6bff },
+  { z:-85, tag:'Infrastructure as Code', title:'Terraform Landing Zone', desc:'A reusable multi-account Terraform module suite standardizing secure, compliant AWS environments.', color:0xff6b6b }
+];
+const planets = [];
+projectData.forEach((p, i) => {
+  const geo = new THREE.SphereGeometry(3.2, 48, 48);
+  const mat = new THREE.MeshStandardMaterial({ color:p.color, emissive:p.color, emissiveIntensity:0.25, roughness:0.4, metalness:0.3 });
+  const mesh = new THREE.Mesh(geo, mat);
+  const angle = i * 2.4;
+  mesh.position.set(Math.cos(angle)*6, Math.sin(angle)*2, p.z);
+  mesh.userData = p;
+  galaxyScene.add(mesh);
+  const ringGeo = new THREE.RingGeometry(4.2, 4.5, 64);
+  const ringMat = new THREE.MeshBasicMaterial({ color:p.color, side:THREE.DoubleSide, transparent:true, opacity:0.3 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.copy(mesh.position);
+  ring.rotation.x = Math.PI/2.3;
+  galaxyScene.add(ring);
+  planets.push({ mesh, ring });
+});
+
+let galaxyProgress = 0;
+function onGalaxyScroll(){
+  const r = galaxyWrap.getBoundingClientRect();
+  const total = r.height + innerHeight;
+  const passed = innerHeight - r.top;
+  galaxyProgress = Math.max(0, Math.min(1, passed/total));
+}
+window.addEventListener('scroll', onGalaxyScroll);
+onGalaxyScroll();
+
+const raycaster = new THREE.Raycaster();
+const galaxyMouse = new THREE.Vector2();
+let hoveredPlanet = null;
+galaxyCanvas.addEventListener('mousemove', (e) => {
+  const r = galaxyCanvas.getBoundingClientRect();
+  galaxyMouse.x = ((e.clientX-r.left)/r.width)*2-1;
+  galaxyMouse.y = -((e.clientY-r.top)/r.height)*2+1;
+});
+const planetPanel = document.getElementById('planet-panel');
+galaxyCanvas.addEventListener('click', () => {
+  raycaster.setFromCamera(galaxyMouse, galaxyCamera);
+  const hits = raycaster.intersectObjects(planets.map(p=>p.mesh));
+  if(hits.length){
+    const d = hits[0].object.userData;
+    document.getElementById('planetTag').textContent = d.tag;
+    document.getElementById('planetTitle').textContent = d.title;
+    document.getElementById('planetDesc').textContent = d.desc;
+    planetPanel.classList.add('show');
+    blip(700,0.1,'triangle',0.05);
+    unlockAchievement('operator');
+  } else {
+    planetPanel.classList.remove('show');
+  }
+});
+
+function animateGalaxy(){
+  const camZ = -galaxyProgress * 95;
+  galaxyCamera.position.z = camZ + 12;
+  galaxyCamera.position.x += (galaxyMouse.x*3 - galaxyCamera.position.x)*0.04;
+  galaxyCamera.position.y += (galaxyMouse.y*2 - galaxyCamera.position.y)*0.04;
+  galaxyCamera.lookAt(0,0,camZ - 20);
+
+  raycaster.setFromCamera(galaxyMouse, galaxyCamera);
+  const hits = raycaster.intersectObjects(planets.map(p=>p.mesh));
+  planets.forEach(p => {
+    p.mesh.rotation.y += 0.003;
+    p.ring.rotation.z += 0.002;
+    const isHover = hits.length && hits[0].object === p.mesh;
+    p.mesh.material.emissiveIntensity += ((isHover?0.6:0.25) - p.mesh.material.emissiveIntensity)*0.1;
+  });
+  galaxyCanvas.style.cursor = hits.length ? 'pointer' : 'default';
+  galaxyRenderer.render(galaxyScene, galaxyCamera);
+  requestAnimationFrame(animateGalaxy);
+}
+animateGalaxy();
+</script>
+</body>
+</html>
